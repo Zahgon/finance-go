@@ -1,14 +1,7 @@
 package quote
 
 import (
-	"context"
-	"fmt"
-	"strings"
-
 	finance "github.com/piquette/finance-go"
-	chart "github.com/piquette/finance-go/chart"
-	"github.com/piquette/finance-go/datetime"
-	"github.com/piquette/finance-go/form"
 	"github.com/piquette/finance-go/iter"
 )
 
@@ -17,9 +10,7 @@ type Client struct {
 	B finance.Backend
 }
 
-func getC() Client {
-	return Client{finance.GetBackend(finance.YFinBackend)}
-}
+func getC() Client { _ = "STUB: not implemented"; return *new(Client) }
 
 // Params carries a context and symbols information.
 type Params struct {
@@ -39,89 +30,29 @@ type Iter struct {
 
 // Quote returns the most recent Quote
 // visited by a call to Next.
-func (i *Iter) Quote() *finance.Quote {
-	return i.Current().(*finance.Quote)
-}
+func (i *Iter) Quote() *finance.Quote { _ = "STUB: not implemented"; return nil }
 
 // GetHistoricalQuote provides a single chart bar for a historical date.
 func GetHistoricalQuote(symbol string, month int, day int, year int) (*finance.ChartBar, error) {
-	p := &chart.Params{
-		Symbol:   symbol,
-		Start:    &datetime.Datetime{Month: month, Day: day, Year: year},
-		End:      &datetime.Datetime{Month: month, Day: day, Year: year},
-		Interval: datetime.OneDay,
-	}
-	iter := chart.Get(p)
-	for iter.Next() {
-		b := iter.Bar()
-		return b, nil
-	}
-	return nil, iter.Err()
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Get returns an Quote quote that matches the parameters specified.
-func Get(symbol string) (*finance.Quote, error) {
-	i := List([]string{symbol})
-
-	if i.Count() == 0 {
-		return nil, fmt.Errorf("Can't find quote for symbol: %s", symbol)
-	}
-
-	if !i.Next() {
-		return nil, i.Err()
-	}
-
-	return i.Quote(), nil
-}
+func Get(symbol string) (*finance.Quote, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // List returns several quotes.
-func List(symbols []string) *Iter {
-	return ListP(&Params{Symbols: symbols})
-}
+func List(symbols []string) *Iter { _ = "STUB: not implemented"; return nil }
 
 // ListP returns a quote iterator and requires a params
 // struct as an argument.
-func ListP(params *Params) *Iter {
-	return getC().ListP(params)
-}
+func ListP(params *Params) *Iter { _ = "STUB: not implemented"; return nil }
 
 // ListP returns a quote iterator.
-func (c Client) ListP(params *Params) *Iter {
+func (c Client) ListP(params *Params) *Iter { _ = "STUB: not implemented"; return nil }
 
-	if params.Context == nil {
-		ctx := context.TODO()
-		params.Context = &ctx
-	}
-
-	// Validate input.
-	// TODO: validate symbols..
-	if params == nil || len(params.Symbols) == 0 {
-		return &Iter{iter.NewE(finance.CreateArgumentError())}
-	}
-	params.sym = strings.Join(params.Symbols, ",")
-
-	body := &form.Values{}
-	form.AppendTo(body, params)
-
-	return &Iter{iter.New(body, func(b *form.Values) (interface{}, []interface{}, error) {
-
-		resp := response{}
-		err := c.B.Call("/v7/finance/quote", body, params.Context, &resp)
-		if err != nil {
-			err = finance.CreateRemoteError(err)
-		}
-
-		ret := make([]interface{}, len(resp.Inner.Result))
-		for i, v := range resp.Inner.Result {
-			ret[i] = v
-		}
-		if resp.Inner.Error != nil {
-			err = finance.CreateRemoteError(resp.Inner.Error)
-		}
-
-		return nil, ret, err
-	})}
-}
+// Validate input.
+// TODO: validate symbols..
 
 // response is a yfin quote response.
 type response struct {

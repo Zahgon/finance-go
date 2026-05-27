@@ -22,66 +22,43 @@ type Iter struct {
 }
 
 // NewE returns a iter wrapping an error.
-func NewE(e error) *Iter {
-	iter := &Iter{}
-	iter.err = e
-	return iter
-}
+func NewE(e error) *Iter { _ = "STUB: not implemented"; return nil }
 
 // New returns a new instance of Iter for a given query and its options.
-func New(qs *form.Values, query Query) *Iter {
-	iter := &Iter{}
-
-	q := qs
-	if q == nil {
-		q = &form.Values{}
-	}
-
-	iter.meta, iter.values, iter.err = query(q)
-	return iter
-}
+func New(qs *form.Values, query Query) *Iter { _ = "STUB: not implemented"; return nil }
 
 // Next advances the Iter to the next item in the list,
 // which will then be available
 // through the Current method.
 // It returns false when the iterator stops
 // at the end of the list.
-func (it *Iter) Next() bool {
-
-	if it.values == nil {
-		return false
-	}
-
-	if len(it.values) == 0 {
-		return false
-	}
-
-	it.cur = it.values[0]
-	it.values = it.values[1:]
-	return true
-}
+func (it *Iter) Next() bool { _ = "STUB: not implemented"; return false }
 
 // Current returns the most recent item
 // visited by a call to Next.
 func (it *Iter) Current() interface{} {
-	return it.cur
+	_ = "STUB: not implemented"
+
+	// Meta returns the the meta data
+	// associated with the query.
+	return nil
 }
 
-// Meta returns the the meta data
-// associated with the query.
 func (it *Iter) Meta() interface{} {
-	return it.meta
+	_ = "STUB: not implemented"
+
+	// Err returns the error, if any,
+	// that caused the Iter to stop.
+	// It must be inspected
+	// after Next returns false.
+	return nil
 }
 
-// Err returns the error, if any,
-// that caused the Iter to stop.
-// It must be inspected
-// after Next returns false.
 func (it *Iter) Err() error {
-	return it.err
+	_ = "STUB: not implemented"
+
+	// Count returns the list count.
+	return nil
 }
 
-// Count returns the list count.
-func (it *Iter) Count() int {
-	return len(it.values)
-}
+func (it *Iter) Count() int { _ = "STUB: not implemented"; return 0 }

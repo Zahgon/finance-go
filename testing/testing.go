@@ -3,10 +3,7 @@ package testing
 import (
 	"fmt"
 	"net/http"
-	"net/url"
 	"os"
-	"strconv"
-	"strings"
 
 	finance "github.com/piquette/finance-go"
 	"github.com/piquette/finance-go/form"
@@ -72,69 +69,15 @@ func init() {
 
 // SetMarket sets the test server to the state/session specified.
 func SetMarket(state finance.MarketState) {
+	_ = "STUB: not implemented"
 	// one of regular/post/pre
-	var mktState string
-
-	switch state {
-	case finance.MarketStatePre,
-		finance.MarketStatePrePre:
-		mktState = "pre"
-	case finance.MarketStatePost,
-		finance.MarketStatePostPost:
-		mktState = "post"
-	default:
-		mktState = "regular"
-	}
-
-	form := url.Values{}
-	form.Add("state", mktState)
-
-	// Post.
-	resp, err := http.PostForm("http://localhost:12111/config/", form)
-	if err != nil || resp.StatusCode != http.StatusOK {
-
-		fmt.Println(resp.Request.Form)
-
-		fmt.Fprintf(os.Stderr, "Couldn't change state of finance-mock. Is "+
-			"it running? Please see README for setup instructions.\n")
-		os.Exit(1)
-	}
-
-	// Success.
-	fmt.Fprintf(os.Stdout, "Changed state of finance-mock to %s.\n", mktState)
+	return
 }
+
+// Post.
+
+// Success.
 
 // compareVersions compares two semantic version strings. We need this because
 // with more complex double-digit numbers, lexical comparison breaks down.
-func compareVersions(a, b string) (ret int) {
-	as := strings.Split(a, ".")
-	bs := strings.Split(b, ".")
-
-	loopMax := len(bs)
-	if len(as) > len(bs) {
-		loopMax = len(as)
-	}
-
-	for i := 0; i < loopMax; i++ {
-		var x, y string
-		if len(as) > i {
-			x = as[i]
-		}
-		if len(bs) > i {
-			y = bs[i]
-		}
-
-		xi, _ := strconv.Atoi(x)
-		yi, _ := strconv.Atoi(y)
-
-		if xi > yi {
-			ret = -1
-		} else if xi < yi {
-			ret = 1
-		}
-		if ret != 0 {
-			break
-		}
-	}
-	return
-}
+func compareVersions(a, b string) (ret int) { _ = "STUB: not implemented"; return 0 }

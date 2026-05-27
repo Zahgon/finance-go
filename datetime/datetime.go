@@ -59,42 +59,15 @@ type Datetime struct {
 }
 
 // New creates a new instance of Datetime from a go time struct.
-func New(t *time.Time) *Datetime {
-	year, month, day := t.Date()
-	return &Datetime{
-		Month: int(month),
-		Day:   day,
-		Year:  year,
-		t:     t,
-	}
-}
+func New(t *time.Time) *Datetime { _ = "STUB: not implemented"; return nil }
 
 // FromUnix returns a new instance of Datetime from a unix timestamp.
-func FromUnix(timestamp int) *Datetime {
-	t := time.Unix(int64(timestamp), 0)
-	return New(&t)
-}
+func FromUnix(timestamp int) *Datetime { _ = "STUB: not implemented"; return nil }
 
 // Time returns a go time struct from a datetime.
-func (d *Datetime) Time() *time.Time {
-	if d.t != nil {
-		return d.t
-	}
-	d.calculateTime()
-	return d.Time()
-}
+func (d *Datetime) Time() *time.Time { _ = "STUB: not implemented"; return nil }
 
 // Unix returns a valid unix timestamp from Datetime fields.
-func (d *Datetime) Unix() int {
-	if d.t != nil {
-		return int(d.t.Unix())
-	}
+func (d *Datetime) Unix() int { _ = "STUB: not implemented"; return 0 }
 
-	d.calculateTime()
-	return d.Unix()
-}
-
-func (d *Datetime) calculateTime() {
-	t := time.Date(d.Year, time.Month(d.Month), d.Day, 9, 30, 0, 0, time.Local)
-	d.t = &t
-}
+func (d *Datetime) calculateTime() { _ = "STUB: not implemented"; return }

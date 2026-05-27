@@ -1,12 +1,10 @@
 package options
 
 import (
-	"context"
 	"encoding/json"
 
 	finance "github.com/piquette/finance-go"
 	"github.com/piquette/finance-go/datetime"
-	form "github.com/piquette/finance-go/form"
 	"github.com/piquette/finance-go/iter"
 )
 
@@ -15,9 +13,7 @@ type Client struct {
 	B finance.Backend
 }
 
-func getC() Client {
-	return Client{finance.GetBackend(finance.YFinBackend)}
-}
+func getC() Client { _ = "STUB: not implemented"; return *new(Client) }
 
 // Params carries a context and chart information.
 type Params struct {
@@ -39,92 +35,27 @@ type StraddleIter struct {
 }
 
 // Straddle returns the current straddle in the iter.
-func (si *StraddleIter) Straddle() *finance.Straddle {
-	return si.Current().(*finance.Straddle)
-}
+func (si *StraddleIter) Straddle() *finance.Straddle { _ = "STUB: not implemented"; return nil }
 
 // Meta returns the metadata associated with the options response.
-func (si *StraddleIter) Meta() *finance.OptionsMeta {
-	return si.Iter.Meta().(*finance.OptionsMeta)
-}
+func (si *StraddleIter) Meta() *finance.OptionsMeta { _ = "STUB: not implemented"; return nil }
 
 // GetStraddle returns options straddles.
 // and requires a underlier symbol as an argument.
-func GetStraddle(underlier string) *StraddleIter {
-	return GetStraddleP(&Params{UnderlyingSymbol: underlier})
-}
+func GetStraddle(underlier string) *StraddleIter { _ = "STUB: not implemented"; return nil }
 
 // GetStraddleP returns options straddles.
 // and requires a params struct as an argument.
-func GetStraddleP(params *Params) *StraddleIter {
-	return getC().GetStraddleP(params)
-}
+func GetStraddleP(params *Params) *StraddleIter { _ = "STUB: not implemented"; return nil }
 
 // GetStraddleP returns options straddles.
 // and requires a params struct as an argument.
 func (c Client) GetStraddleP(params *Params) *StraddleIter {
+	_ = "STUB: not implemented"
 
 	// Construct request from params input.
 	// TODO: validate symbol..
-	if params == nil || len(params.UnderlyingSymbol) == 0 {
-		return &StraddleIter{iter.NewE(finance.CreateArgumentError())}
-	}
-
-	if params.Context == nil {
-		ctx := context.TODO()
-		params.Context = &ctx
-	}
-
-	params.straddle = true
-	params.date = -1
-	if params.Expiration != nil {
-		params.date = params.Expiration.Unix()
-	}
-
-	body := &form.Values{}
-	form.AppendTo(body, params)
-
-	return &StraddleIter{iter.New(body, func(b *form.Values) (meta interface{}, values []interface{}, err error) {
-
-		resp := response{}
-		err = c.B.Call("/v7/finance/options/"+params.UnderlyingSymbol, body, params.Context, &resp)
-		if err != nil {
-			return
-		}
-
-		if resp.Inner.Error != nil {
-			err = resp.Inner.Error
-			return
-		}
-
-		result := resp.Inner.Results[0]
-		if result == nil {
-			err = finance.CreateRemoteErrorS("no results in option straddle response")
-			return
-		}
-
-		var list []straddleOptions
-		err = json.Unmarshal(result.Options, &list)
-		if err != nil || len(list) < 1 {
-			err = finance.CreateRemoteErrorS("no results in option straddle response")
-			return
-		}
-		ls := list[0]
-
-		meta = &finance.OptionsMeta{
-			UnderlyingSymbol:   result.UnderlyingSymbol,
-			ExpirationDate:     ls.ExpirationDate,
-			AllExpirationDates: result.ExpirationDates,
-			Strikes:            result.Strikes,
-			HasMiniOptions:     ls.HasMiniOptions,
-			Quote:              result.Quote,
-		}
-		for _, straddle := range ls.Straddles {
-			values = append(values, straddle)
-		}
-
-		return
-	})}
+	return nil
 }
 
 // response is a yfin option response.

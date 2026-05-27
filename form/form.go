@@ -1,12 +1,8 @@
 package form
 
 import (
-	"bytes"
-	"fmt"
 	"net/url"
 	"reflect"
-	"strconv"
-	"strings"
 	"sync"
 )
 
@@ -69,27 +65,15 @@ type structEncoder struct {
 }
 
 func (se *structEncoder) encode(values *Values, v reflect.Value, keyParts []string, _ bool, _ *formOptions) {
-	for i, f := range se.fields {
-		var fieldKeyParts []string
-		fieldV := v.Field(f.index)
-
-		// The wildcard on a form tag is a "special" value: it indicates a
-		// struct field that we should recurse into, but for which no part
-		// should be added to the key parts, meaning that its own subfields
-		// will be named at the same level as with the fields of the
-		// current structure.
-		if f.formName == "*" {
-			fieldKeyParts = keyParts
-		} else {
-			fieldKeyParts = append(keyParts, f.formName)
-		}
-
-		se.fieldEncs[i](values, fieldV, fieldKeyParts, f.isPtr, f.options)
-		if f.isAppender && (!f.isPtr || !fieldV.IsNil()) {
-			fieldV.Interface().(Appender).AppendTo(values, fieldKeyParts)
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// The wildcard on a form tag is a "special" value: it indicates a
+// struct field that we should recurse into, but for which no part
+// should be added to the key parts, meaning that its own subfields
+// will be named at the same level as with the fields of the
+// current structure.
 
 // ---
 
@@ -109,9 +93,7 @@ var structCache struct {
 
 // AppendTo uses reflection to form encode into the given values collection
 // based off the form tags that it defines.
-func AppendTo(values *Values, i interface{}) {
-	reflectValue(values, reflect.ValueOf(i), false, nil)
-}
+func AppendTo(values *Values, i interface{}) { _ = "STUB: not implemented"; return }
 
 // AppendToPrefixed is the same as AppendTo, but it allows a slice of key parts
 // to be specified to prefix the form values.
@@ -120,215 +102,116 @@ func AppendTo(values *Values, i interface{}) {
 // for recipients. Recipients is going away, and when it does, we can probably
 // remove it again.
 func AppendToPrefixed(values *Values, i interface{}, keyParts []string) {
-	reflectValue(values, reflect.ValueOf(i), false, keyParts)
+	_ = "STUB: not implemented"
+	return
 }
 
 // FormatKey takes a series of key parts that may be parameter keyParts, map keys,
 // or array indices and unifies them into a single key suitable for encoding.
-func FormatKey(parts []string) string {
-	if len(parts) < 1 {
-		panic("Not allowed 0-length parts slice")
-	}
-
-	key := parts[0]
-	for i := 1; i < len(parts); i++ {
-		key += "[" + parts[i] + "]"
-	}
-	return key
-}
+func FormatKey(parts []string) string { _ = "STUB: not implemented"; return "" }
 
 // ---
 
 func boolEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.Bool()
-	if !val && !encodeZero {
-		return
-	}
-
-	if options != nil {
-		switch {
-		case options.Empty:
-			values.Add(FormatKey(keyParts), "")
-		case options.Invert:
-			values.Add(FormatKey(keyParts), strconv.FormatBool(false))
-		case options.Zero:
-			values.Add(FormatKey(keyParts), "0")
-		}
-	} else {
-		values.Add(FormatKey(keyParts), strconv.FormatBool(val))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func buildArrayOrSliceEncoder(t reflect.Type) encoderFunc {
+	_ = "STUB: not implemented"
 	// Gets an encoder for the type that the array or slice will hold
-	elemF := getCachedOrBuildTypeEncoder(t.Elem())
-
-	return func(values *Values, v reflect.Value, keyParts []string, _ bool, options *formOptions) {
-		// FormatKey automatically adds square brackets, so just pass an empty
-		// string into the breadcrumb trail
-		arrNames := append(keyParts, "")
-
-		for i := 0; i < v.Len(); i++ {
-			// The one exception to the above is when options have requested
-			// that this array/slice be indexed. In that case we produce a hash
-			// keyed with integers.
-			if options != nil && options.IndexedArray {
-				arrNames = append(keyParts, strconv.Itoa(i))
-			}
-
-			indexV := v.Index(i)
-			elemF(values, indexV, arrNames, indexV.Kind() == reflect.Ptr, nil)
-
-			if isAppender(indexV.Type()) && !indexV.IsNil() {
-				v.Interface().(Appender).AppendTo(values, arrNames)
-			}
-		}
-	}
+	return *new(encoderFunc)
 }
 
-func buildPtrEncoder(t reflect.Type) encoderFunc {
-	// Gets an encoder for the type that the pointer wraps
-	elemF := getCachedOrBuildTypeEncoder(t.Elem())
+// FormatKey automatically adds square brackets, so just pass an empty
+// string into the breadcrumb trail
 
-	return func(values *Values, v reflect.Value, keyParts []string, _ bool, options *formOptions) {
-		if v.IsNil() {
-			return
-		}
-		elemF(values, v.Elem(), keyParts, true, options)
-	}
+// The one exception to the above is when options have requested
+// that this array/slice be indexed. In that case we produce a hash
+// keyed with integers.
+
+func buildPtrEncoder(t reflect.Type) encoderFunc {
+	_ = "STUB: not implemented"
+	// Gets an encoder for the type that the pointer wraps
+	return *new(encoderFunc)
 }
 
 func buildStructEncoder(t reflect.Type) encoderFunc {
-	se := getCachedOrBuildStructEncoder(t)
-	return se.encode
+	_ = "STUB: not implemented"
+	return *new(encoderFunc)
 }
 
 func float32Encoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.Float()
-	if val == 0.0 && !encodeZero {
-		return
-	}
-	values.Add(FormatKey(keyParts), strconv.FormatFloat(val, 'f', 4, 32))
+	_ = "STUB: not implemented"
+	return
 }
 
 func float64Encoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.Float()
-	if val == 0.0 && !encodeZero {
-		return
-	}
-	values.Add(FormatKey(keyParts), strconv.FormatFloat(val, 'f', 4, 64))
+	_ = "STUB: not implemented"
+	return
 }
 
 func getCachedOrBuildStructEncoder(t reflect.Type) *structEncoder {
+	_ = "STUB: not implemented"
 	// Just acquire a read lock when extracting a value (note that in Go, a map
 	// cannot be read while it's also being written).
-	structCache.mu.RLock()
-	f := structCache.m[t]
-	structCache.mu.RUnlock()
-
-	if f != nil {
-		return f
-	}
-
-	// We do the work to get the encoder without holding a lock. This could
-	// result in duplicate work, but it will help us avoid a deadlock. Encoders
-	// may be built and stored recursively in the cases of something like an
-	// array or slice, so we need to make sure that this function is properly
-	// re-entrant.
-	f = makeStructEncoder(t)
-
-	structCache.mu.Lock()
-	defer structCache.mu.Unlock()
-
-	if structCache.m == nil {
-		structCache.m = make(map[reflect.Type]*structEncoder)
-	}
-	structCache.m[t] = f
-
-	return f
+	return nil
 }
+
+// We do the work to get the encoder without holding a lock. This could
+// result in duplicate work, but it will help us avoid a deadlock. Encoders
+// may be built and stored recursively in the cases of something like an
+// array or slice, so we need to make sure that this function is properly
+// re-entrant.
 
 // getCachedOrBuildTypeEncoder tries to get an encoderFunc for the type from
 // the cache, and falls back to building one if there wasn't a cached one
 // available. If an encoder is built, it's stored back to the cache.
 func getCachedOrBuildTypeEncoder(t reflect.Type) encoderFunc {
+	_ = "STUB: not implemented"
 	// Just acquire a read lock when extracting a value (note that in Go, a map
 	// cannot be read while it's also being written).
-	encoderCache.mu.RLock()
-	f := encoderCache.m[t]
-	encoderCache.mu.RUnlock()
-
-	if f != nil {
-		return f
-	}
-
-	// We do the work to get the encoder without holding a lock. This could
-	// result in duplicate work, but it will help us avoid a deadlock. Encoders
-	// may be built and stored recursively in the cases of something like an
-	// array or slice, so we need to make sure that this function is properly
-	// re-entrant.
-	f = makeTypeEncoder(t)
-
-	encoderCache.mu.Lock()
-	defer encoderCache.mu.Unlock()
-
-	if encoderCache.m == nil {
-		encoderCache.m = make(map[reflect.Type]encoderFunc)
-	}
-	encoderCache.m[t] = f
-
-	return f
+	return *new(encoderFunc)
 }
 
+// We do the work to get the encoder without holding a lock. This could
+// result in duplicate work, but it will help us avoid a deadlock. Encoders
+// may be built and stored recursively in the cases of something like an
+// array or slice, so we need to make sure that this function is properly
+// re-entrant.
+
 func intEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.Int()
-	if val == 0 && !encodeZero {
-		return
-	}
-	values.Add(FormatKey(keyParts), strconv.FormatInt(val, 10))
+	_ = "STUB: not implemented"
+	return
 }
 
 func interfaceEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, _ *formOptions) {
+	_ = "STUB: not implemented"
 	// interfaceEncoder never encodes a `nil`, but it will pass through an
 	// `encodeZero` value into its chained encoder
-	if v.IsNil() {
-		return
-	}
-	reflectValue(values, v.Elem(), encodeZero, keyParts)
+	return
 }
 
-func isAppender(t reflect.Type) bool {
-	return t.Implements(reflect.TypeOf((*Appender)(nil)).Elem())
-}
+func isAppender(t reflect.Type) bool { _ = "STUB: not implemented"; return false }
 
 func mapEncoder(values *Values, v reflect.Value, keyParts []string, _ bool, _ *formOptions) {
-	for _, keyVal := range v.MapKeys() {
-		if Strict && keyVal.Kind() != reflect.String {
-			panic("Don't support serializing maps with non-string keys")
-		}
-
-		// Unlike a property on a struct which will contain a zero value even
-		// if never set, any value found in a map has been explicitly set, so
-		// we always make an effort to encode them, even if a zero value
-		// (that's why we pass through `true` here).
-		reflectValue(values, v.MapIndex(keyVal), true, append(keyParts, keyVal.String()))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
+// Unlike a property on a struct which will contain a zero value even
+// if never set, any value found in a map has been explicitly set, so
+// we always make an effort to encode them, even if a zero value
+// (that's why we pass through `true` here).
+
 func stringEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.String()
-	if val == "" && !encodeZero {
-		return
-	}
-	values.Add(FormatKey(keyParts), val)
+	_ = "STUB: not implemented"
+	return
 }
 
 func uintEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero bool, options *formOptions) {
-	val := v.Uint()
-	if val == 0 && !encodeZero {
-		return
-	}
-	values.Add(FormatKey(keyParts), strconv.FormatUint(val, 10))
+	_ = "STUB: not implemented"
+	return
 }
 
 // reflectValue is roughly the shared entry point of any AppendTo functions.
@@ -337,153 +220,26 @@ func uintEncoder(values *Values, v reflect.Value, keyParts []string, encodeZero 
 // encoding interface{} or the values in an array or map containing
 // interface{}.
 func reflectValue(values *Values, v reflect.Value, encodeZero bool, keyParts []string) {
-	t := v.Type()
-
-	f := getCachedOrBuildTypeEncoder(t)
-	if f != nil {
-		f(values, v, keyParts, encodeZero || v.Kind() == reflect.Ptr, nil)
-	}
-
-	if isAppender(t) {
-		v.Interface().(Appender).AppendTo(values, keyParts)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func makeStructEncoder(t reflect.Type) *structEncoder {
+	_ = "STUB: not implemented"
 	// Don't specify capacity because we don't know how many fields are tagged with
 	// `form`
-	se := &structEncoder{}
-
-	for i := 0; i < t.NumField(); i++ {
-		reflectField := t.Field(i)
-		tag := reflectField.Tag.Get(tagName)
-		if Strict && tag == "" {
-			panic(fmt.Sprintf(
-				"All fields in structs to be form-encoded must have `form` tag; on: %s/%s "+
-					"(hint: use an explicit `form:\"-\"` if the field should not be encoded",
-				t.Name(), reflectField.Name,
-			))
-		}
-
-		formName, options := parseTag(tag)
-
-		// Like with encoding/json, a hyphen is an explicit way of saying
-		// that this field should not be encoded
-		if formName == "-" {
-			continue
-		}
-
-		fldTyp := reflectField.Type
-		fldKind := fldTyp.Kind()
-
-		if Strict && options != nil &&
-			(options.Empty || options.Invert || options.Zero) &&
-			fldKind != reflect.Bool {
-
-			panic(fmt.Sprintf(
-				"Cannot specify `empty`, `invert`, or `zero` for non-boolean field; on: %s/%s",
-				t.Name(), reflectField.Name,
-			))
-		}
-
-		se.fields = append(se.fields, &field{
-			formName:   formName,
-			index:      i,
-			isAppender: isAppender(fldTyp),
-			isPtr:      fldKind == reflect.Ptr,
-			options:    options,
-		})
-		se.fieldEncs = append(se.fieldEncs,
-			getCachedOrBuildTypeEncoder(fldTyp))
-	}
-
-	return se
-}
-
-func makeTypeEncoder(t reflect.Type) encoderFunc {
-	switch t.Kind() {
-	case reflect.Array, reflect.Slice:
-		return buildArrayOrSliceEncoder(t)
-
-	case reflect.Bool:
-		return boolEncoder
-
-	case reflect.Float32:
-		return float32Encoder
-
-	case reflect.Float64:
-		return float64Encoder
-
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return intEncoder
-
-	case reflect.Interface:
-		return interfaceEncoder
-
-	case reflect.Map:
-		return mapEncoder
-
-	case reflect.Ptr:
-		return buildPtrEncoder(t)
-
-	case reflect.String:
-		return stringEncoder
-
-	case reflect.Struct:
-		return buildStructEncoder(t)
-
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		return uintEncoder
-	}
-
 	return nil
 }
 
-func parseTag(tag string) (string, *formOptions) {
-	var options *formOptions
-	parts := strings.Split(tag, ",")
-	name := parts[0]
+// Like with encoding/json, a hyphen is an explicit way of saying
+// that this field should not be encoded
 
-	for i := 1; i < len(parts); i++ {
-		switch parts[i] {
-		case "empty":
-			if options == nil {
-				options = &formOptions{}
-			}
-			options.Empty = true
-
-		case "indexed":
-			if options == nil {
-				options = &formOptions{}
-			}
-			options.IndexedArray = true
-
-		case "invert":
-			if options == nil {
-				options = &formOptions{}
-			}
-			options.Invert = true
-
-		case "zero":
-			if options == nil {
-				options = &formOptions{}
-			}
-			options.Zero = true
-
-		default:
-			if Strict {
-				part := parts[i]
-				if part == "" {
-					part = "(empty)"
-				}
-				panic(fmt.Sprintf("Don't know how to handle form tag part: %s (tag: %s)",
-					part, tag))
-			}
-		}
-	}
-
-	return name, options
+func makeTypeEncoder(t reflect.Type) encoderFunc {
+	_ = "STUB: not implemented"
+	return *new(encoderFunc)
 }
+
+func parseTag(tag string) (string, *formOptions) { _ = "STUB: not implemented"; return "", nil }
 
 // ---
 
@@ -495,57 +251,25 @@ type Values struct {
 }
 
 // Add adds a key/value tuple to the form.
-func (f *Values) Add(key, val string) {
-	f.values = append(f.values, formValue{key, val})
-}
+func (f *Values) Add(key, val string) { _ = "STUB: not implemented"; return }
 
 // Encode encodes the values into “URL encoded” form ("bar=baz&foo=quux").
-func (f *Values) Encode() string {
-	var buf bytes.Buffer
-	for _, v := range f.values {
-		if buf.Len() > 0 {
-			buf.WriteByte('&')
-		}
-		buf.WriteString(url.QueryEscape(v.Key))
-		buf.WriteString("=")
-		buf.WriteString(url.QueryEscape(v.Value))
-	}
-	return buf.String()
-}
+func (f *Values) Encode() string { _ = "STUB: not implemented"; return "" }
 
 // Empty returns true if no parameters have been set.
-func (f *Values) Empty() bool {
-	return len(f.values) == 0
-}
+func (f *Values) Empty() bool { _ = "STUB: not implemented"; return false }
 
 // Set sets the first instance of a parameter for the given key to the given
 // value. If no parameters exist with the key, a new one is added.
 //
 // Note that Set is O(n) and may be quite slow for a very large parameter list.
-func (f *Values) Set(key, val string) {
-	for i, v := range f.values {
-		if v.Key == key {
-			f.values[i].Value = val
-			return
-		}
-	}
-
-	f.Add(key, val)
-}
+func (f *Values) Set(key, val string) { _ = "STUB: not implemented"; return }
 
 // Get retrieves the list of values for the given key.  If no values exist
 // for the key, nil will be returned.
 //
 // Note that Get is O(n) and may be quite slow for a very large parameter list.
-func (f *Values) Get(key string) []string {
-	var results []string
-	for i, v := range f.values {
-		if v.Key == key {
-			results = append(results, f.values[i].Value)
-		}
-	}
-	return results
-}
+func (f *Values) Get(key string) []string { _ = "STUB: not implemented"; return nil }
 
 // ToValues converts an instance of Values into an instance of
 // url.Values. This can be useful in cases where it's useful to make an
@@ -565,13 +289,7 @@ func (f *Values) Get(key string) []string {
 //	arr[][foo]=foo0&arr[][foo]=foo1&arr[][bar]=bar0&arr[][bar]=bar1
 //
 // And thus result in an incorrect request.
-func (f *Values) ToValues() url.Values {
-	values := url.Values{}
-	for _, v := range f.values {
-		values.Add(v.Key, v.Value)
-	}
-	return values
-}
+func (f *Values) ToValues() url.Values { _ = "STUB: not implemented"; return *new(url.Values) }
 
 // A key/value tuple for use in the Values type.
 type formValue struct {

@@ -2,7 +2,6 @@ package finance
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/shopspring/decimal"
 )
@@ -19,10 +18,7 @@ type YfinError struct {
 }
 
 // Error serializes the error object to JSON and returns it as a string.
-func (e *YfinError) Error() string {
-	ret, _ := json.Marshal(e)
-	return string(ret)
-}
+func (e *YfinError) Error() string { _ = "STUB: not implemented"; return "" }
 
 type (
 	// QuoteType alias for asset classification.
